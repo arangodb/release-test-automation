@@ -171,7 +171,14 @@ class SupportPage(NavigationBarPage):
         ]
         aql_link_list = [fundamentals, data_queries, functions, usual_query_patterns, go_to_aql_query_page]
 
-        if self.version_is_newer_than("3.12.4"): # don't wait for bot detection
+        if self.version_is_newer_than("3.12.13"): # don't wait for bot detection
+            fundamental_link_assertion_check = [["Just a moment...", 'AQL Fundamentals | ArangoDB 3.12'],
+                                                ["Just a moment...", 'AQL Data Queries | ArangoDB 3.12'],
+                                                ["Just a moment...", 'AQL functions | ArangoDB 3.12'],
+                                                ["Just a moment...", 'AQL Query Patterns and Examples | ArangoDB 3.12'],
+                                                ["Just a moment...", 'AQL Documentation | ArangoDB 3.12']
+                                                ]
+        elif self.version_is_newer_than("3.12.4"): # don't wait for bot detection
             fundamental_link_assertion_check = [["Just a moment...", 'AQL Fundamentals | ArangoDB Documentation'],
                                                 ["Just a moment...", 'AQL Data Queries | ArangoDB Documentation'],
                                                 ["Just a moment...", 'AQL functions | ArangoDB Documentation'],
@@ -216,7 +223,14 @@ class SupportPage(NavigationBarPage):
 
         fox_framework_list = [micro_service, guides, reference, deployment, go_to_fox_start]
 
-        if self.version_is_newer_than("3.12.4"):
+        if self.version_is_newer_than("3.12.13"):
+            fox_framework_assertion_check = [['Just a moment...', 'Getting Started | ArangoDB 3.12'],
+                                             ['Just a moment...', 'Guides | ArangoDB 3.12'],
+                                             ['Just a moment...', 'Foxx reference | ArangoDB 3.12'],
+                                             ['Just a moment...', 'Deployment | ArangoDB 3.12'],
+                                             ['Just a moment...', 'Foxx Microservices | ArangoDB 3.12']
+                                             ]
+        elif self.version_is_newer_than("3.12.4"):
             fox_framework_assertion_check = [['Just a moment...', 'Getting Started | ArangoDB Documentation'],
                                              ['Just a moment...', 'Guides | ArangoDB Documentation'],
                                              ['Just a moment...', 'Foxx reference | ArangoDB Documentation'],
@@ -244,7 +258,34 @@ class SupportPage(NavigationBarPage):
         """Clicking all the links official drivers and integration link tab"""
         self.tprint("Checking all Drivers and Integration link started\n")
 
-        if self.version_is_newer_than("3.11.99"):
+        if self.version_is_newer_than("3.12.13"):
+            # link name for all the Drivers and Integration link
+            arangodb_java_driver = '//*[@id="documentation"]/div/div[5]/ul/li[1]/a'
+            arangojs_java_script = '//*[@id="documentation"]/div/div[5]/ul/li[2]/a'
+            arangodb_go_driver = '//*[@id="documentation"]/div/div[5]/ul/li[3]/a'
+            arangodb_spring_data = '//*[@id="documentation"]/div/div[5]/ul/li[4]/a'
+            arangodb_spark_connector = '//*[@id="documentation"]/div/div[5]/ul/li[5]/a'
+            drivers_and_integration = '//*[@id="documentation"]/div/div[5]/ul/li[6]/a'
+
+            official_print_statement = ['Checking ArangoDB Java Driver link \n',
+                                        'Checking ArangoJS - Javascript Driver link \n',
+                                        'Checking ArangoDB Go driver link \n',
+                                        'Checking Go to ArangoDB Spring Data page link \n',
+                                        'Checking Go to ArangoDB Spark Connections page link \n',
+                                        'Checking Go to Drivers and Integration start page link\n',
+                                        'Checking official Drivers\n']
+
+            drivers_and_integration = [arangodb_java_driver, arangojs_java_script, arangodb_go_driver,
+                                       arangodb_spring_data, arangodb_spark_connector, drivers_and_integration]
+
+            driver_integration_assertion_check = [
+                ['Just a moment...', 'ArangoDB Java driver • Arango Ecosystem'],
+                ['Just a moment...', 'ArangoDB Node.js driver • Arango Ecosystem'],
+                ['Just a moment...', 'ArangoDB Go driver • Arango Ecosystem'],
+                ['Just a moment...', 'Spring Data ArangoDB • Arango Ecosystem'],
+                ['Just a moment...', 'ArangoDB Datasource for Apache Spark • Arango Ecosystem'],
+                ['Official ArangoDB drivers • Arango Ecosystem']]
+        elif self.version_is_newer_than("3.11.99"):
             # link name for all the Drivers and Integration link
             arangodb_java_driver = '//*[@id="documentation"]/div/div[5]/ul/li[1]/a'
             arangojs_java_script = '//*[@id="documentation"]/div/div[5]/ul/li[2]/a'
@@ -349,10 +390,7 @@ class SupportPage(NavigationBarPage):
 
         if self.version_is_newer_than("3.12.4"):
             support_link_assertion_check = ["Customer Login - Help Center - Jira Service Management",
-                                            "GitHub - arangodb/arangodb: 🥑 ArangoDB is a native multi-model database "
-                                            "with flexible data models for documents, graphs, and key-values. Build high "
-                                            "performance applications using a convenient SQL-like query language or "
-                                            "JavaScript extensions.",
+                                            "GitHub - arangodb/arangodb: 🥑 ArangoDB is a native multi-model database with flexible data models for documents, graphs, and key-values. Build high performance applications using a convenient SQL-like query language or JavaScript extensions. · GitHub"
                                             "Just a moment...", # "Newest 'arangodb' Questions - Stack Overflow",
                                             "Slack",
                                             "ArangoDB - Google Groups",
