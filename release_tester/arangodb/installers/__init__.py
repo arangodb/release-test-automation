@@ -39,6 +39,8 @@ class InstallerBaseConfig(OptionGroup):
     check_locale: bool
     checkdata: bool
     is_instrumented: bool
+    docker_image_template: str = ""
+    docker_starter_container: str = ""
 
 
 class InstallerFrontend:
@@ -78,6 +80,10 @@ class InstallerConfig:
         self.encryption_at_rest = encryption_at_rest and enterprise
         self.zip_package = bc.zip_package
         self.src_testing = bc.src_testing
+        self.docker_image_template = bc.docker_image_template
+        self.docker_starter_container = bc.docker_starter_container
+        if self.docker_image_template and not self.zip_package:
+            raise ValueError("--docker-image-template needs --zip: starter and client tools come from the tarball")
 
         self.verbose = bc.verbose
         self.package_dir = bc.package_dir
@@ -183,6 +189,8 @@ sublaunch pwd = {0.sublaunch_pwd}
             self.encryption_at_rest = other_cfg.encryption_at_rest
             self.zip_package = other_cfg.zip_package
             self.src_testing = other_cfg.src_testing
+            self.docker_image_template = other_cfg.docker_image_template
+            self.docker_starter_container = other_cfg.docker_starter_container
 
             self.deployment_mode = other_cfg.deployment_mode
             self.verbose = other_cfg.verbose

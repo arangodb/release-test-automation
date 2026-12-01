@@ -14,8 +14,13 @@ if [[ ${argv[@]} =~ "--selenium" || "${RTA_ARGS[@]}" =~ "--selenium" || "${CLI_A
                       -v "${MOUNT_DOCKER_SOCKET}" \
                       -v "$(pwd)/selenoid_config/:/etc/selenoid/:ro" \
                       "aerokube/selenoid:latest-release" -timeout 60m -container-network "${DOCKER_NETWORK_NAME}" )
-    SELENOID_IP=$(${DOCKER} inspect \
-                         -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ${SELENOID})
+    if test "${DOCKER_NETWORK_NAME}" == "host"; then
+        # host network containers have no IP of their own
+        SELENOID_IP=127.0.0.1
+    else
+        SELENOID_IP=$(${DOCKER} inspect \
+                             -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' ${SELENOID})
+    fi
     echo "Selenoid IP: ${SELENOID_IP}"
     if test -z "${SELENOID_IP}"; then
         exit 1
