@@ -19,6 +19,12 @@ from reporting.reporting_utils import step
 ON_POSIX = "posix" in sys.builtin_module_names
 
 
+def arangosh_supports_jwt_token(version):
+    """--server.jwt-token was added to arangosh in 3.12.6"""
+    # compare against 3.12.5 so 3.12.6 pre-releases (nightlies) are included
+    return version > semver.VersionInfo.parse("3.12.5")
+
+
 class ArangoshExecutor(ArangoCLIprogressiveTimeoutExecutor):
     """configuration"""
 
@@ -510,7 +516,7 @@ class ArangoshExecutor(ArangoCLIprogressiveTimeoutExecutor):
             progressive_timeout=progressive_timeout,
             result_line_handler=result_line_handler,
             verbose=self.cfg.verbose or log_debug,
-            use_jwt=self.cfg.semver > semver.VersionInfo.parse("3.12.0"),
+            use_jwt=arangosh_supports_jwt_token(self.cfg.semver),
             log_debug=log_debug,
             deadline=deadline,
         )
