@@ -8,8 +8,6 @@ import re
 import time
 import os
 
-import semver
-
 from reporting.reporting_utils import step
 import tools.loghelper as lh
 from tools.asciiprint import print_progress as progress
@@ -26,17 +24,7 @@ from api_tests.test_suites.api_test_suite import APITestSuite
 
 from operator_integration_tests.helpers.rbac_helper import RBAC_SERVICE_GATEWAY
 from operator_integration_tests.helpers.rbac_helper import RBACHelper
-
-
-arangoversions = {
-    "370": semver.VersionInfo.parse("3.7.0"),
-    "3126": semver.VersionInfo.parse("3.12.6"),
-}
-
-more_nodes_supported_starter = [
-    [semver.VersionInfo.parse("3.11.8-99"), semver.VersionInfo.parse("3.11.99")],
-    [semver.VersionInfo.parse("3.11.99"), semver.VersionInfo.parse("3.12.99")],
-]
+from operator_integration_tests.helpers.rbac_helper import if_rbac_supported
 
 
 def remove_node_x_from_json(starter_dir):
@@ -85,18 +73,9 @@ class ClusterRBAC(Runner):
         self.jwtdatastr = str(timestamp())
         self.create_test_collection = ""
         self.min_replication_factor = 2
-        if self.props.cluster_nodes > 3:
-            ver_found = 0
-            versions = self.get_versions_concerned()
-            for ver_pair in more_nodes_supported_starter:
-                for version in versions:
-                    if ver_pair[0] <= version < ver_pair[1]:
-                        ver_found += 1
-            if ver_found < len(versions):
-                print("One deployment doesn't support starters with more nodes!")
-                self.props.cluster_nodes = 3
         self.backup_instance_count = self.props.cluster_nodes
         # instantiate RBACHelper and do RBAC related setup
+        print(self.get_versions_concerned())
         self.rbh = RBACHelper(self.cfg.base_test_dir)
         self.rbh.create_jwt_folder_and_secret()
         self.rbh.provision_operator()
@@ -105,6 +84,7 @@ class ClusterRBAC(Runner):
         self.passvoid = self.username
         os.environ["RBAC_ADMIN_USER"] = self.username
 
+    @if_rbac_supported
     def starter_prepare_env_impl(self, sm=None, more_opts=None):
         # pylint: disable=invalid-name
         if more_opts is None:
@@ -184,6 +164,7 @@ class ClusterRBAC(Runner):
             instance.is_leader = True
             instance.passvoid = self.passvoid
 
+    @if_rbac_supported
     def starter_run_impl(self):
         lh.subsection("instance setup")
         for manager in self.starter_instances[: self.props.cluster_nodes]:
@@ -211,6 +192,7 @@ class ClusterRBAC(Runner):
 
         logging.info("instances are ready - JWT: " + self.starter_instances[0].get_jwt_header())
 
+    @if_rbac_supported
     def finish_setup_impl(self):
         self.makedata_instances = self.get_running_starters()
         self.set_frontend_instances()
@@ -231,14 +213,16 @@ class ClusterRBAC(Runner):
             raise Exception("Failed to ensure the cluster is in sync: %s" % (retval))
         print("all in sync.")
 
+    @if_rbac_supported
     def test_setup_impl(self):
-        if self.selenium:
-            self.selenium.test_setup()
+        pass
 
+    @if_rbac_supported
     def after_makedata_check(self):
         lh.subsubsection("wait for all shards to be in sync - test setup")
-        # self._check_for_shards_in_sync()
+        self._check_for_shards_in_sync()
 
+    @if_rbac_supported
     def wait_for_restore_impl(self, backup_starter):
         if self.hot_backup:
             for starter in self.starter_instances:
@@ -246,6 +230,7 @@ class ClusterRBAC(Runner):
                     dbserver.detect_restore_restart()
         self._check_for_shards_in_sync()
 
+    @if_rbac_supported
     def upgrade_arangod_version_impl(self):
         """rolling upgrade this installation"""
         for node in self.get_running_starters():
@@ -269,6 +254,7 @@ class ClusterRBAC(Runner):
             node.detect_instance_pids()
         self._check_for_shards_in_sync()
 
+    @if_rbac_supported
     def upgrade_arangod_version_manual_impl(self):
         """manual upgrade this installation"""
         lh.subsubsection("wait for all shards to be in sync - Manual upgrade")
@@ -291,12 +277,9 @@ class ClusterRBAC(Runner):
                     '--database.auto-upgrade', 'true',
                     '--log.foreground-tty', 'true'
                 ],
-                # mitigate 3.6x agency shutdown issues:
-                self.cfg.version >= arangoversions['370'])
+                True)
         self.progress(True, "step 3 - upgrade db-servers")
-        more_args = []
-        if self.cfg.version != arangoversions['3126']:
-            more_args = ['--cluster.upgrade=online']
+        more_args = ['--cluster.upgrade=online']
         for node in self.starter_instances:
             node.upgrade_instances([
                 InstanceType.DBSERVER
@@ -331,6 +314,7 @@ class ClusterRBAC(Runner):
         self.set_frontend_instances()
         self.starter_instances[0].maintainance(False, InstanceType.COORDINATOR)
 
+    @if_rbac_supported
     def downgrade_arangod_version_manual_impl(self):
         """manual upgrade this installation"""
         pass
@@ -446,6 +430,7 @@ class ClusterRBAC(Runner):
         dead_instance.run_starter(expect_to_fail=True)
 
     @step
+    @if_rbac_supported
     def jam_attempt_impl(self):
         # pylint: disable=too-many-statements disable=too-many-branches
         self._check_for_shards_in_sync()
@@ -459,6 +444,7 @@ class ClusterRBAC(Runner):
         for instance in self.get_running_starters():
             remove_node_x_from_json(instance.basedir)
 
+    @if_rbac_supported
     def shutdown_impl(self):
         print("stopping the operator services...")
         self.rbh.stop_operator_services()
@@ -499,10 +485,12 @@ class ClusterRBAC(Runner):
             ]
         )
 
+    @if_rbac_supported
     def run_api_tests_impl(self):
         self.api_tests_failed = not APITestSuite(self.starter_instances[0]).run_api_tests()
 
     @step
+    @if_rbac_supported
     def remove_starter_dbserver(self, starter):
         """remove dbserver managed by given starter from cluster"""
         print("removing starter " + repr(starter))
@@ -514,6 +502,7 @@ class ClusterRBAC(Runner):
         self._check_for_shards_in_sync()
 
     @step
+    @if_rbac_supported
     def test_hotbackup_after_upgrade_impl(self):
         """test hotbackup after upgrade: cluster"""
         with step("step 1: check data"):
