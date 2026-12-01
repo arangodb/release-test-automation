@@ -556,11 +556,25 @@ class ArangodInstance(Instance):
 
     # pylint: disable=too-many-arguments
     def __init__(
-        self, typ, port, localhost, publicip, basedir, passvoid, ssl, version, enterprise, is_system=False, jwt=""
+        self,
+        typ,
+        port,
+        localhost,
+        publicip,
+        basedir,
+        passvoid,
+        ssl,
+        version,
+        enterprise,
+        is_system=False,
+        jwt="",
+        pid_resolver=None,
     ):
         super().__init__(typ, port, basedir, localhost, publicip, passvoid, "arangod", ssl, version, enterprise, jwt)
         self.is_system = is_system
         self.name = "arangod"
+        # without a resolver the PID logged by arangod is a host PID
+        self.pid_resolver = pid_resolver
 
     def __repr__(self):
         # raise Exception("blarg")
@@ -802,6 +816,9 @@ class ArangodInstance(Instance):
     def detect_pid(self, ppid, offset=0, full_binary_path=""):
         """detect the instance"""
         # pylint: disable=too-many-statements disable=too-many-locals disable=too-many-branches
+        if self.pid_resolver is not None:
+            self.detect_pid_via_resolver(ppid, offset)
+            return
         self.pid = 0
         self.ppid = ppid
         tries = 40
@@ -911,6 +928,24 @@ class ArangodInstance(Instance):
                 self.pid, str(self.logfile), t_start, time.monotonic() - start_time, passes
             )
         )
+
+    def detect_pid_via_resolver(self, ppid, offset):
+        """poll the resolver until it finds the process of this instance"""
+        self.pid = 0
+        self.ppid = ppid
+        start_time = time.monotonic()
+        while True:
+            pid = self.pid_resolver.resolve(self.basedir, self.logfile, offset)
+            if pid is not None:
+                break
+            if time.monotonic() - start_time > DETECT_PID_DEADLINE:
+                raise TimeoutError(f"could not get pid for instance: {repr(self)} inspect: {self.logfile}")
+            progress(".")
+            time.sleep(1)
+        self.pid = pid
+        self.instance = psutil.Process(pid)
+        self.clone_to_registry()
+        logging.info("found process for pid %d for instance with logfile %s", pid, str(self.logfile))
 
     def search_for_agent_serving(self):
         """this string is emitted by the agent, if he is leading the agency:

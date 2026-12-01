@@ -5,6 +5,7 @@
 
 import copy
 import datetime
+import functools
 import http.client as http_client
 import logging
 import os
@@ -29,6 +30,7 @@ from arangodb.instance import (
     get_instances_table,
 )
 from arangodb.backup import HotBackupConfig, HotBackupManager
+from arangodb.starter.docker_mode import DockerPidResolver, docker_daemon_inspect_state, docker_starter_arguments
 from arangodb.sh import ArangoshExecutor
 from arangodb.imp import ArangoImportExecutor
 from arangodb.restore import ArangoRestoreExecutor
@@ -183,6 +185,9 @@ class StarterManager:
         self.supports_vector_index = True
 
         self.upgradeprocess = None
+        self.pid_resolver = (
+            DockerPidResolver(docker_daemon_inspect_state()) if self.cfg.docker_image_template else None
+        )
 
         self.old_version = self.cfg.version
         self.enterprise = self.cfg.enterprise
@@ -224,6 +229,19 @@ class StarterManager:
             ]
             + self.moreopts
             + self.get_version_specific_arguments(self.cfg.version)
+            + self.get_docker_arguments()
+        )
+
+    def get_docker_arguments(self):
+        """starter docker mode arguments, the image follows the version on upgrades"""
+        if not self.cfg.docker_image_template:
+            return []
+        return docker_starter_arguments(
+            self.cfg.docker_image_template,
+            self.cfg.version,
+            os.getuid(),
+            os.getgid(),
+            self.cfg.docker_starter_container,
         )
 
     arguments = property(fget=_get_arguments, doc="List of CLI arguments of the starter.")
@@ -1065,7 +1083,7 @@ class StarterManager:
                             r"(agent|coordinator|dbserver|resilientsingle|single)(\d*)",
                             name,
                         )
-                        instance_class = ArangodInstance
+                        instance_class = functools.partial(ArangodInstance, pid_resolver=self.pid_resolver)
                     # directory = self.basedir / name
                     if match and len(match.group(2)) > 0:
                         # we may see a `local-slave-*` directory inbetween,

@@ -319,6 +319,19 @@ def common_options(
             type=click.Choice(STARTER_MODES.keys()),
             help="which starter deployments modes to use",
         )(function)
+        function = click.option(
+            "--docker-image-template",
+            default="",
+            help="let the starter run the arangods in containers of this image; "
+            "'{version}' is replaced by the version under test, e.g. 'arangodb/enterprise:{version}'. "
+            "Requires --zip.",
+        )(function)
+        function = click.option(
+            "--docker-starter-container",
+            default="",
+            help="name of the container RTA runs in; the arangod containers get its volumes, "
+            "so files RTA passes to the server are visible there",
+        )(function)
         if support_old:
             function = click.option(
                 "--stress-upgrade",
