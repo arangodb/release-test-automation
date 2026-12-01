@@ -390,7 +390,7 @@ class SupportPage(NavigationBarPage):
 
         if self.version_is_newer_than("3.12.4"):
             support_link_assertion_check = ["Customer Login - Help Center - Jira Service Management",
-                                            "GitHub - arangodb/arangodb: 🥑 ArangoDB is a native multi-model database with flexible data models for documents, graphs, and key-values. Build high performance applications using a convenient SQL-like query language or JavaScript extensions. · GitHub"
+                                            "GitHub - arangodb/arangodb: 🥑 ArangoDB is a native multi-model database with flexible data models for documents, graphs, and key-values. Build high performance applications using a convenient SQL-like query language or JavaScript extensions. · GitHub",
                                             "Just a moment...", # "Newest 'arangodb' Questions - Stack Overflow",
                                             "Slack",
                                             "ArangoDB - Google Groups",
