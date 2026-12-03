@@ -3,9 +3,7 @@
 import logging
 import os
 from pathlib import Path
-import time
 
-import requests
 
 from tools.interact import prompt_user
 from tools.killall import get_all_processes
@@ -14,6 +12,7 @@ from arangodb.installers import RunProperties
 from arangodb.installers.depvar import RunnerProperties
 from arangodb.starter.manager import StarterManager
 from arangodb.starter.deployments.runner import Runner
+from arangodb.starter.deployments.single import Single
 import tools.loghelper as lh
 
 from reporting.reporting_utils import step
@@ -24,7 +23,7 @@ from operator_integration_tests.helpers.rbac_helper import RBACHelper
 from operator_integration_tests.helpers.rbac_helper import if_rbac_supported
 
 
-class SingleRBAC(Runner):
+class SingleRBAC(Single):
     """this runs a single server RBAC setup"""
 
     # pylint: disable=too-many-arguments disable=too-many-instance-attributes disable=unused-argument
@@ -38,7 +37,8 @@ class SingleRBAC(Runner):
         selenium_include_suites,
         rp: RunProperties,
     ):
-        super().__init__(
+        Runner.__init__(
+            self,
             runner_type,
             abort_on_error,
             installer_set,
@@ -102,11 +102,8 @@ class SingleRBAC(Runner):
     @if_rbac_supported
     def starter_run_impl(self):
         self.starter_instance.run_starter()
-
         self.starter_instance.detect_instances()
-
         self.starter_instance.detect_instance_pids()
-
         self.starter_instances = [
             self.starter_instance,
         ]
@@ -130,47 +127,21 @@ class SingleRBAC(Runner):
     @if_rbac_supported
     def upgrade_arangod_version_impl(self):
         """rolling upgrade this installation"""
-        self.starter_instance.replace_binary_for_upgrade(self.new_installer.cfg)
-        self.starter_instance.command_upgrade()
-        self.starter_instance.wait_for_upgrade()
-        self.starter_instance.wait_for_upgrade_done_in_starter_log()
-
-        self.starter_instance.detect_instances()
-        self.starter_instance.wait_for_version_reply()
+        super().upgrade_arangod_version_impl()
 
     @if_rbac_supported
     def wait_for_restore_impl(self, backup_starter):
-        print("wait start")
         super().wait_for_restore_impl(backup_starter)
-        time.sleep(1)
-        print("ping")
-        self.starter_instance.tcp_ping_nodes(timeout=60.0)
 
     @step
     @if_rbac_supported
     def upgrade_arangod_version_manual_impl(self):
-        """manual upgrade this installation"""
-        self.progress(True, "step 1 - shut down instances")
-        self.starter_instance.replace_binary_setup_for_upgrade(self.new_installer.cfg)
-        self.starter_instance.terminate_instance(True)
-        self.progress(True, "step 2 - launch instances with the upgrade options set")
-        print("launch")
-        self.starter_instance.manually_launch_instances(
-            [InstanceType.SINGLE],
-            ["--database.auto-upgrade", "true", "--javascript.copy-installation", "true"],
-        )
-        self.progress(True, "step 3 - launch instances again")
-        version = self.new_cfg.version if self.new_cfg is not None else self.cfg.version
-        self.starter_instance.respawn_instance(version)
-        self.progress(True, "step 4 - detect system state")
-        self.starter_instance.detect_instances()
-        self.starter_instance.wait_for_version_reply()
+        super().upgrade_arangod_version_manual_impl()
 
     @step
     @if_rbac_supported
     def jam_attempt_impl(self):
-        """run the replication fuzzing test"""
-        print("please test the installation...")
+        super().jam_attempt_impl()
 
     @step
     @if_rbac_supported
@@ -178,39 +149,12 @@ class SingleRBAC(Runner):
         print("stopping the operator services...")
         self.rbh.stop_operator_services()
         os.environ.pop("RBAC_ADMIN_USER", None)
-        ret = self.starter_instance.terminate_instance()
-        pslist = get_all_processes(False)
-        if len(pslist) > 0:
-            print("Not all processes terminated! [%s]" % str(pslist))
-        logging.info("test ended")
-        return ret
-
-    def before_backup_create_impl(self):
-        pass
-
-    def after_backup_create_impl(self):
-        pass
-
-    def before_backup_impl(self):
-        """nothing to see here"""
+        super().shutdown_impl()
 
     @if_rbac_supported
     def after_backup_impl(self):
         """nothing to see here"""
-        time.sleep(1)
-        count = 0
-        while True:
-            try:
-                reply = self.starter_instance.send_request(InstanceType.SINGLE, requests.get, "/_api/collection", None)
-                if reply[0].status_code == 200:
-                    break
-            # pylint: disable=broad-except
-            except Exception:
-                print("waiting")
-            count += 1
-            if count > 50:
-                raise Exception("system doesn't become responsive after restore")
-            time.sleep(1)
+        super().after_backup_impl()
 
     def set_selenium_instances(self):
         """set instances in selenium runner"""
@@ -218,7 +162,7 @@ class SingleRBAC(Runner):
 
     @if_rbac_supported
     def run_api_tests_impl(self):
-        self.api_tests_failed = not APITestSuite(self.starter_instance).run_api_tests()
+        super().run_api_tests_impl()
 
     def get_fe_url(self):
         fe_instance = [instance for instance in self.starter_instance.all_instances if instance.is_frontend()][0]
