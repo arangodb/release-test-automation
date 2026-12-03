@@ -262,11 +262,7 @@ class ClusterRBAC(Cluster):
         print("stopping the operator services...")
         self.rbh.stop_operator_services()
         os.environ.pop("RBAC_ADMIN_USER", None)
-        ret = False
-        for node in self.get_running_starters():
-            ret = ret or node.terminate_instance()
-        logging.info("test ended")
-        return ret
+        super().shutdown_impl()
 
     def before_backup_impl(self):
         pass
