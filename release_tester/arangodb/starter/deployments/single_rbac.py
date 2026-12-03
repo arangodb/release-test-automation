@@ -149,7 +149,12 @@ class SingleRBAC(Single):
         print("stopping the operator services...")
         self.rbh.stop_operator_services()
         os.environ.pop("RBAC_ADMIN_USER", None)
-        super().shutdown_impl()
+        ret = self.starter_instance.terminate_instance()
+        pslist = get_all_processes(False)
+        if len(pslist) > 0:
+            print("Not all processes terminated! [%s]" % str(pslist))
+        logging.info("test ended")
+        return ret
 
     @if_rbac_supported
     def after_backup_impl(self):
