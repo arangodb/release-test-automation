@@ -26,7 +26,6 @@ from api_tests.test_suites.api_test_suite import APITestSuite
 
 from operator_integration_tests.helpers.rbac_helper import RBAC_SERVICE_GATEWAY
 from operator_integration_tests.helpers.rbac_helper import RBACHelper
-from operator_integration_tests.helpers.rbac_helper import if_rbac_supported
 
 more_nodes_supported_starter = [
     [semver.VersionInfo.parse("3.11.8-99"), semver.VersionInfo.parse("3.11.99")],
@@ -83,7 +82,6 @@ class ClusterRBAC(Cluster):
         self.passvoid = self.username
         os.environ["RBAC_ADMIN_USER"] = self.username
 
-    @if_rbac_supported
     def starter_prepare_env_impl(self, sm=None, more_opts=None):
         # pylint: disable=invalid-name
         if more_opts is None:
@@ -163,7 +161,6 @@ class ClusterRBAC(Cluster):
             instance.is_leader = True
             instance.passvoid = self.passvoid
 
-    @if_rbac_supported
     def starter_run_impl(self):
         lh.subsection("instance setup")
         for manager in self.starter_instances[: self.props.cluster_nodes]:
@@ -190,36 +187,15 @@ class ClusterRBAC(Cluster):
 
         logging.info("instances are ready - JWT: " + self.starter_instances[0].get_jwt_header())
 
-    @if_rbac_supported
     def finish_setup_impl(self):
         self.makedata_instances = self.get_running_starters()
         self.set_frontend_instances()
         self.rbh.start_operator_services(self.get_fe_url())
         RBACHelper.create_rbac_admin_user(self.username, self.passvoid, self.get_fe_url(), self.su_token)
 
-    @if_rbac_supported
     def test_setup_impl(self):
         pass
 
-    @if_rbac_supported
-    def after_makedata_check(self):
-        super().after_makedata_check()
-
-    @if_rbac_supported
-    def wait_for_restore_impl(self, backup_starter):
-        super().wait_for_restore_impl(backup_starter)
-
-    @if_rbac_supported
-    def upgrade_arangod_version_impl(self):
-        """rolling upgrade this installation"""
-        super().upgrade_arangod_version_impl()
-
-    @if_rbac_supported
-    def upgrade_arangod_version_manual_impl(self):
-        """manual upgrade this installation"""
-        super().upgrade_arangod_version_manual_impl()
-
-    @if_rbac_supported
     def downgrade_arangod_version_manual_impl(self):
         """manual upgrade this installation"""
         pass
@@ -252,12 +228,6 @@ class ClusterRBAC(Cluster):
         )
         dead_instance.run_starter(expect_to_fail=True)
 
-    @step
-    @if_rbac_supported
-    def jam_attempt_impl(self):
-        super().jam_attempt_impl()
-
-    @if_rbac_supported
     def shutdown_impl(self):
         print("stopping the operator services...")
         self.rbh.stop_operator_services()
@@ -268,37 +238,9 @@ class ClusterRBAC(Cluster):
         logging.info("test ended")
         return ret
 
-    def before_backup_impl(self):
-        pass
-
-    def after_backup_impl(self):
-        super().after_backup_impl()
-
-    def before_backup_create_impl(self):
-        pass
-
-    def after_backup_create_impl(self):
-        pass
-
     def set_selenium_instances(self):
         """set instances in selenium runner"""
         pass
-
-    @if_rbac_supported
-    def run_api_tests_impl(self):
-        super().run_api_tests_impl()
-
-    @step
-    @if_rbac_supported
-    def remove_starter_dbserver(self, starter):
-        """remove dbserver managed by given starter from cluster"""
-        super().remove_starter_dbserver(starter)
-
-    @step
-    @if_rbac_supported
-    def test_hotbackup_after_upgrade_impl(self):
-        """test hotbackup after upgrade: cluster"""
-        super().test_hotbackup_after_upgrade_impl()
 
     def get_fe_url(self):
         fe_instance = [instance for instance in self.starter_instances[0].all_instances if instance.is_frontend()][0]

@@ -20,7 +20,6 @@ from api_tests.test_suites.api_test_suite import APITestSuite
 
 from operator_integration_tests.helpers.rbac_helper import RBAC_SERVICE_GATEWAY
 from operator_integration_tests.helpers.rbac_helper import RBACHelper
-from operator_integration_tests.helpers.rbac_helper import if_rbac_supported
 
 
 class SingleRBAC(Single):
@@ -60,7 +59,6 @@ class SingleRBAC(Single):
         self.passvoid = self.username
         os.environ["RBAC_ADMIN_USER"] = self.username
 
-    @if_rbac_supported
     def starter_prepare_env_impl(self, more_opts=None):
         if more_opts is None:
             more_opts = []
@@ -99,7 +97,6 @@ class SingleRBAC(Single):
         self.starter_instance.is_leader = True
         self.starter_instance.passvoid = self.passvoid
 
-    @if_rbac_supported
     def starter_run_impl(self):
         self.starter_instance.run_starter()
         self.starter_instance.detect_instances()
@@ -108,7 +105,6 @@ class SingleRBAC(Single):
             self.starter_instance,
         ]
 
-    @if_rbac_supported
     def finish_setup_impl(self):
         # finish setup by starting the replications
         self.set_frontend_instances()
@@ -117,34 +113,13 @@ class SingleRBAC(Single):
         RBACHelper.create_rbac_admin_user(self.username, self.passvoid, self.get_fe_url(), self.su_token)
 
     @step
-    @if_rbac_supported
     def test_setup_impl(self):
         logging.info("testing the single server setup")
         lh.subsection("single server - check test data", "-")
         logging.info("Single setup successfully finished!")
 
     @step
-    @if_rbac_supported
-    def upgrade_arangod_version_impl(self):
-        """rolling upgrade this installation"""
-        super().upgrade_arangod_version_impl()
-
-    @if_rbac_supported
-    def wait_for_restore_impl(self, backup_starter):
-        super().wait_for_restore_impl(backup_starter)
-
-    @step
-    @if_rbac_supported
-    def upgrade_arangod_version_manual_impl(self):
-        super().upgrade_arangod_version_manual_impl()
-
-    @step
-    @if_rbac_supported
-    def jam_attempt_impl(self):
-        super().jam_attempt_impl()
-
-    @step
-    @if_rbac_supported
+    # @if_rbac_supported
     def shutdown_impl(self):
         print("stopping the operator services...")
         self.rbh.stop_operator_services()
@@ -156,18 +131,9 @@ class SingleRBAC(Single):
         logging.info("test ended")
         return ret
 
-    @if_rbac_supported
-    def after_backup_impl(self):
-        """nothing to see here"""
-        super().after_backup_impl()
-
     def set_selenium_instances(self):
         """set instances in selenium runner"""
         pass
-
-    @if_rbac_supported
-    def run_api_tests_impl(self):
-        super().run_api_tests_impl()
 
     def get_fe_url(self):
         fe_instance = [instance for instance in self.starter_instance.all_instances if instance.is_frontend()][0]
