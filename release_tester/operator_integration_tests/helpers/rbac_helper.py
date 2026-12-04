@@ -45,12 +45,12 @@ USER_TYPES = ["superuser", "user"]
 
 HTTP_OK_CODES = [200, 201, 202]
 
-ARANGO_RBAC_VERSION = semver.VersionInfo.parse("3.12.11")
+ARANGO_WITH_RBAC_MIN_VERSION = semver.VersionInfo.parse("3.12.11")
 
 
 def if_rbac_supported(func):
     def wrapper(self, *args, **kwargs):
-        if all([version >= ARANGO_RBAC_VERSION for version in self.get_versions_concerned()]):
+        if all([version >= ARANGO_WITH_RBAC_MIN_VERSION for version in self.get_versions_concerned()]):
             return func(self, *args, **kwargs)
         else:
             print("One or both versions has/have no RBAC support!")

@@ -32,7 +32,7 @@ more_nodes_supported_starter = [
     [semver.VersionInfo.parse("3.11.99"), semver.VersionInfo.parse("3.12.99")],
 ]
 
-ARANGO_RBAC_VERSION = semver.VersionInfo.parse("3.12.11")
+ARANGO_WITH_RBAC_MIN_VERSION = semver.VersionInfo.parse("3.12.11")
 
 
 class ClusterRBAC(Cluster):
@@ -242,4 +242,4 @@ class ClusterRBAC(Cluster):
         return self.starter_instances[0].get_http_protocol() + "://" + fe_instance.get_public_plain_url()
 
     def is_rbac_supported(self):
-        return all([version >= ARANGO_RBAC_VERSION for version in self.get_versions_concerned()])
+        return all([version >= ARANGO_WITH_RBAC_MIN_VERSION for version in self.get_versions_concerned()])

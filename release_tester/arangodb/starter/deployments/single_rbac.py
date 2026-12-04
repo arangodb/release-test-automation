@@ -21,7 +21,7 @@ from api_tests.test_suites.api_test_suite import APITestSuite
 from operator_integration_tests.helpers.rbac_helper import RBAC_SERVICE_GATEWAY
 from operator_integration_tests.helpers.rbac_helper import RBACHelper
 
-ARANGO_RBAC_VERSION = semver.VersionInfo.parse("3.12.11")
+ARANGO_WITH_RBAC_MIN_VERSION = semver.VersionInfo.parse("3.12.11")
 
 
 class SingleRBAC(Single):
@@ -55,7 +55,6 @@ class SingleRBAC(Single):
         os.environ.pop("RBAC_ADMIN_USER", None)
         # instantiate RBACHelper and do RBAC related setup
         if self.is_rbac_supported():
-            print("Both versions support RBAC !!!")
             self.rbh = RBACHelper(self.cfg.base_test_dir)
             self.rbh.create_jwt_folder_and_secret()
             self.rbh.provision_operator()
@@ -159,4 +158,4 @@ class SingleRBAC(Single):
         return self.starter_instance.get_http_protocol() + "://" + fe_instance.get_public_plain_url()
 
     def is_rbac_supported(self):
-        return all([version >= ARANGO_RBAC_VERSION for version in self.get_versions_concerned()])
+        return all([version >= ARANGO_WITH_RBAC_MIN_VERSION for version in self.get_versions_concerned()])
