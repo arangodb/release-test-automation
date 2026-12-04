@@ -532,7 +532,7 @@ class Cluster(Runner):
         self.set_frontend_instances()
 
     def _jam_launch_unauthenticated_starter(self):
-        moreopts = ["--starter.join", "127.0.0.1:9528"]
+        moreopts = ["--starter.join", f'{"127.0.0.1:8528" if "RBAC_ADMIN_USER" in os.environ else "127.0.0.1:9528"}']
         curr_cfg = {}
         if self.new_cfg is not None:
             curr_cfg = copy.deepcopy(self.new_cfg)
