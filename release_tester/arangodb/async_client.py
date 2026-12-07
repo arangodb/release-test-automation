@@ -282,7 +282,7 @@ deadline_signal: {0.deadline_signal}""".format(
             run_cmd += ["--server.endpoint", self.connect_instance.get_endpoint()]
             if 'RBAC_ADMIN_USER' in os.environ:
                 run_cmd += ["--server.username", os.environ['RBAC_ADMIN_USER']]
-                run_cmd += ["--server.password", os.environ['RBAC_ADMIN_USER']]
+                run_cmd += ["--server.password", passvoid]
             else:
                 if use_default_auth:
                     run_cmd += ["--server.username", str(self.cfg.username)]
