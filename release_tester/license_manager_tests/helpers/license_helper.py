@@ -6,6 +6,8 @@ import subprocess
 import shlex
 import os
 
+from time import sleep
+
 from pathlib import Path
 
 from reporting.reporting_utils import step
@@ -69,13 +71,24 @@ class LicenseHelper:
             download_url = [
                 asset["browser_download_url"] for asset in release_data["assets"] if asset["name"] == asset_name
             ][0]
-            response = requests.get(download_url, stream=True, timeout=REQUEST_TIMEOUT)
-            with open(tool_path, "wb") as f:
-                for chunk in response.iter_content(chunk_size=1024):
-                    f.write(chunk)
-        # ensure operator platform tool is executable
-        command = f"chmod +x {tool_path}"
-        LicenseHelper.run_command(command)
+            download_attempts = 3
+            counter = 0
+            while counter < download_attempts:
+                try:
+                    response = requests.get(download_url, stream=True, timeout=REQUEST_TIMEOUT)
+                except Exception as e:
+                    print("error downloading operator binary - " + str(e))
+                    counter += 1
+                    sleep(5)
+                    print(f"retrying download of operator binary (retry #{counter})")
+                else:
+                    with open(tool_path, "wb") as f:
+                        for chunk in response.iter_content(chunk_size=1024):
+                            f.write(chunk)
+                    # ensure operator platform tool is executable
+                    command = f"chmod +x {tool_path}"
+                    LicenseHelper.run_command(command)
+                    break
 
     def generate_license_key(self, client_id=CLIENT_ID, client_secret=CLIENT_SECRET):
         """gather inventory and deployment data and generate a license key with operator platform tool"""
