@@ -570,7 +570,7 @@ The scripts in the `deployment` directory will try to install all the required p
  - `attic_snippets` - trial and error scripts of start phase, utility functions like killall for mac/windows for manual invocation
 
  - `containers/` the source `Dockerfile`s of various docker containers
- - `jenkins/build_and_push_containers.sh` push one set of [amd64|arm64-v8] containers
+ - `jenkins/build_and_push_containers.sh <base image>@sha256:<digest>` push one set of [amd64|arm64-v8] containers; the tar-oskarnew one is built on the given base, the build image of the arangodb version under test
  - `jenkins/build_and_push_manifests.sh` join above containers
  - `jenkins/nightly*.sh`, `jenkins/oscar_tar.sh` entrypoint scripts to be invoked from jenkins or manual
    - will evaluate `*VERSION*` environment variables as default
