@@ -54,6 +54,7 @@ class SingleRBAC(Single):
         self.success = False
         os.environ.pop("RBAC_ADMIN_USER", None)
         self.installer_type = installer_set[0][1].installer_type
+        self.name = self.name if self.is_rbac_supported() else f"{self.name}_CLASSIC"
         # instantiate RBACHelper and do RBAC related setup
         if self.is_rbac_supported():
             self.rbh = RBACHelper(self.cfg.base_test_dir)
