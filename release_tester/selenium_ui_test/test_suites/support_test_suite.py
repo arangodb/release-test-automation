@@ -28,8 +28,12 @@ class SupportTestSuite(BaseSeleniumTestSuite):
         self.tprint("Checking all AQL Query Language link\n")
         support.aql_query_language_link()
         if support.version_is_newer_than("3.11.99") and self.is_enterprise:
-            self.tprint("Checking all Fox Framework link \n")
-            support.fox_framework_link()
+            if support.version_is_newer_than("3.12.7"):
+                self.tprint("Checking all Graph features link \n")
+                support.graph_features_link()
+            else:
+                self.tprint("Checking all Fox Framework link \n")
+                support.fox_framework_link()
             self.tprint("Checking all Drivers and Integration links\n")
             support.driver_and_integration_link()
             self.tprint("Checking Community Support tab \n")

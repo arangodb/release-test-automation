@@ -61,7 +61,7 @@ class SupportPage(NavigationBarPage):
                     if type(assertion_list[i]) is str:
                         assert title == assertion_list[i], f"Expected page title {assertion_list[i]} but got {title}"
                     else:
-                        assert title in assertion_list[i], f"Expected page title {assertion_list[i][0]} or {assertion_list[i][1]}  but got {title}"
+                        assert title in assertion_list[i], f"Expected page title to be one of {assertion_list[i]} but got {title}"
                     break  # If successful, break out of the retry loop
                 except Exception as e:
                     # If an error occurs, print the error message
@@ -171,12 +171,12 @@ class SupportPage(NavigationBarPage):
         ]
         aql_link_list = [fundamentals, data_queries, functions, usual_query_patterns, go_to_aql_query_page]
 
-        if self.version_is_newer_than("3.12.13"): # don't wait for bot detection
-            fundamental_link_assertion_check = [["Just a moment...", 'AQL Fundamentals | ArangoDB 3.12'],
-                                                ["Just a moment...", 'AQL Data Queries | ArangoDB 3.12'],
-                                                ["Just a moment...", 'AQL functions | ArangoDB 3.12'],
-                                                ["Just a moment...", 'AQL Query Patterns and Examples | ArangoDB 3.12'],
-                                                ["Just a moment...", 'AQL Documentation | ArangoDB 3.12']
+        if self.version_is_newer_than("3.12.7"): # links to docs.arango.ai; don't wait for bot detection
+            fundamental_link_assertion_check = [["Just a moment...", 'AQL Fundamentals • ArangoDB 3.12'],
+                                                ["Just a moment...", 'AQL Data Queries • ArangoDB 3.12'],
+                                                ["Just a moment...", 'AQL functions • ArangoDB 3.12'],
+                                                ["Just a moment...", 'AQL Query Patterns and Examples • ArangoDB 3.12'],
+                                                ["Just a moment...", 'AQL Documentation • ArangoDB 3.12']
                                                 ]
         elif self.version_is_newer_than("3.12.4"): # don't wait for bot detection
             fundamental_link_assertion_check = [["Just a moment...", 'AQL Fundamentals | ArangoDB Documentation'],
@@ -223,14 +223,7 @@ class SupportPage(NavigationBarPage):
 
         fox_framework_list = [micro_service, guides, reference, deployment, go_to_fox_start]
 
-        if self.version_is_newer_than("3.12.13"):
-            fox_framework_assertion_check = [['Just a moment...', 'Getting Started | ArangoDB 3.12'],
-                                             ['Just a moment...', 'Guides | ArangoDB 3.12'],
-                                             ['Just a moment...', 'Foxx reference | ArangoDB 3.12'],
-                                             ['Just a moment...', 'Deployment | ArangoDB 3.12'],
-                                             ['Just a moment...', 'Foxx Microservices | ArangoDB 3.12']
-                                             ]
-        elif self.version_is_newer_than("3.12.4"):
+        if self.version_is_newer_than("3.12.4"):
             fox_framework_assertion_check = [['Just a moment...', 'Getting Started | ArangoDB Documentation'],
                                              ['Just a moment...', 'Guides | ArangoDB Documentation'],
                                              ['Just a moment...', 'Foxx reference | ArangoDB Documentation'],
@@ -254,37 +247,61 @@ class SupportPage(NavigationBarPage):
 
         self.tprint("Checking all arangodb Fox Framework link completed\n")
 
+    def graph_features_link(self):
+        """Clicking all the links on graph features link tab, which replaced fox framework in 3.12.8"""
+        self.tprint("Checking all arangodb Graph features link started\n")
+
+        graph_features_list = [f'//*[@id="documentation"]/div/div[4]/ul/li[{i}]/a' for i in range(1, 6)]
+
+        graph_features_print_statement = [
+            "Checking SmartGraphs link \n",
+            "Checking EnterpriseGraphs link \n",
+            "Checking SatelliteGraphs link \n",
+            "Checking Graph queries link \n",
+            "Checking Go to Graphs start page link \n",
+        ]
+
+        graph_features_assertion_check = [['Just a moment...', 'SmartGraphs • ArangoDB 3.12'],
+                                          ['Just a moment...', 'EnterpriseGraphs • ArangoDB 3.12'],
+                                          ['Just a moment...', 'SatelliteGraphs • ArangoDB 3.12'],
+                                          ['Just a moment...', 'Graph queries in AQL • ArangoDB 3.12'],
+                                          ['Just a moment...', 'Graphs • ArangoDB 3.12']]
+
+        self.loop_through_link_traversal(graph_features_print_statement, graph_features_list,
+                                         graph_features_assertion_check)
+
+        self.tprint("Checking all arangodb Graph features link completed\n")
+
     def driver_and_integration_link(self):
         """Clicking all the links official drivers and integration link tab"""
         self.tprint("Checking all Drivers and Integration link started\n")
 
-        if self.version_is_newer_than("3.12.13"):
+        if self.version_is_newer_than("3.12.7"):
             # link name for all the Drivers and Integration link
             arangodb_java_driver = '//*[@id="documentation"]/div/div[5]/ul/li[1]/a'
             arangojs_java_script = '//*[@id="documentation"]/div/div[5]/ul/li[2]/a'
             arangodb_go_driver = '//*[@id="documentation"]/div/div[5]/ul/li[3]/a'
-            arangodb_spring_data = '//*[@id="documentation"]/div/div[5]/ul/li[4]/a'
-            arangodb_spark_connector = '//*[@id="documentation"]/div/div[5]/ul/li[5]/a'
-            drivers_and_integration = '//*[@id="documentation"]/div/div[5]/ul/li[6]/a'
+            arangodb_python_driver = '//*[@id="documentation"]/div/div[5]/ul/li[4]/a'
+            arangodb_spring_data = '//*[@id="documentation"]/div/div[5]/ul/li[5]/a'
+            arangodb_spark_connector = '//*[@id="documentation"]/div/div[5]/ul/li[6]/a'
 
             official_print_statement = ['Checking ArangoDB Java Driver link \n',
                                         'Checking ArangoJS - Javascript Driver link \n',
                                         'Checking ArangoDB Go driver link \n',
+                                        'Checking Python-Arango Driver link \n',
                                         'Checking Go to ArangoDB Spring Data page link \n',
-                                        'Checking Go to ArangoDB Spark Connections page link \n',
-                                        'Checking Go to Drivers and Integration start page link\n',
-                                        'Checking official Drivers\n']
+                                        'Checking Go to ArangoDB Spark Connections page link \n']
 
             drivers_and_integration = [arangodb_java_driver, arangojs_java_script, arangodb_go_driver,
-                                       arangodb_spring_data, arangodb_spark_connector, drivers_and_integration]
+                                       arangodb_python_driver, arangodb_spring_data, arangodb_spark_connector]
 
             driver_integration_assertion_check = [
                 ['Just a moment...', 'ArangoDB Java driver • Arango Ecosystem'],
-                ['Just a moment...', 'ArangoDB Node.js driver • Arango Ecosystem'],
+                ['Just a moment...', 'ArangoDB JavaScript driver • Arango Ecosystem'],
                 ['Just a moment...', 'ArangoDB Go driver • Arango Ecosystem'],
+                ['Just a moment...', 'ArangoDB Python driver • Arango Ecosystem'],
                 ['Just a moment...', 'Spring Data ArangoDB • Arango Ecosystem'],
-                ['Just a moment...', 'ArangoDB Datasource for Apache Spark • Arango Ecosystem'],
-                ['Official ArangoDB drivers • Arango Ecosystem']]
+                ['Just a moment...', 'ArangoDB Datasource for Apache Spark • Arango Ecosystem']]
         elif self.version_is_newer_than("3.11.99"):
             # link name for all the Drivers and Integration link
             arangodb_java_driver = '//*[@id="documentation"]/div/div[5]/ul/li[1]/a'
@@ -309,8 +326,8 @@ class SupportPage(NavigationBarPage):
                 ['Just a moment...', 'ArangoDB Node.js driver | ArangoDB Documentation'],
                 ['Just a moment...', 'ArangoDB Go driver | ArangoDB Documentation'],
                 ['Just a moment...', 'Spring Data ArangoDB | ArangoDB Documentation'],
-                ['Just a moment...', 'ArangoDB Datasource for Apache Spark | ArangoDB Documentation'\
-                 'Official ArangoDB drivers | ArangoDB Documentation']]
+                ['Just a moment...', 'ArangoDB Datasource for Apache Spark | ArangoDB Documentation'],
+                ['Just a moment...', 'Official ArangoDB drivers | ArangoDB Documentation']]
         else:
             # link name for all the Drivers and Integration link
             arangodb_java_driver = '//*[@id="documentation"]/div/div[5]/ul/li[1]/a'
