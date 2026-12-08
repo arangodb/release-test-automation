@@ -1,4 +1,10 @@
 #!/bin/bash
+BASE_IMAGE="${1:-}"
+if ! [[ "${BASE_IMAGE}" =~ ^[^@[:space:]]+@sha256:[0-9a-f]{64}$ ]]; then
+    echo "usage: $0 <tar-oskarnew base image>@sha256:<digest>" >&2
+    echo "the base of the tar-oskarnew image, the build image of the arangodb version under test, must be pinned by digest" >&2
+    exit 1
+fi
 . ./jenkins/common/detect_podman.sh
 
 ARCH="-$(uname -m)"
@@ -26,5 +32,5 @@ $DOCKER build containers/docker_tar_oskar${ARCH} -t $DOCKER_TAR_TAG${ARCH} || ex
 $DOCKER push $DOCKER_TAR_TAG${ARCH} || exit
 
 DOCKER_TAR_TAG=arangodb/release-test-automation-tar-oskarnew:$(cat containers/this_version.txt)
-$DOCKER build containers/docker_tar_oskarnew${ARCH} -t $DOCKER_TAR_TAG${ARCH} || exit
+$DOCKER build --build-arg BASE_IMAGE="${BASE_IMAGE}" containers/docker_tar_oskarnew${ARCH} -t $DOCKER_TAR_TAG${ARCH} || exit
 $DOCKER push $DOCKER_TAR_TAG${ARCH} || exit
