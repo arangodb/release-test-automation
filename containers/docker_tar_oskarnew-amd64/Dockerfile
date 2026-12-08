@@ -1,8 +1,10 @@
+# check=skip=InvalidDefaultArgInFrom
+# (BASE_IMAGE has no default on purpose: the caller passes the pinned base)
 # The base is the build image of the arangodb version under test, pinned by
 # digest (<image>@sha256:<digest>); the build scripts pass it.
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
-MAINTAINER Wilfried Goesgens <willi@arangodb.com>
+LABEL org.opencontainers.image.authors="Wilfried Goesgens <willi@arangodb.com>"
 
 ENV TZ=Europe/Berlin
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
@@ -13,9 +15,9 @@ RUN apt-get update && \
 # Set the locale
 RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && \
     locale-gen
-ENV LANG en_US.UTF-8
-ENV LANGUAGE en_US:en
-ENV LC_ALL en_US.UTF-8
+ENV LANG=en_US.UTF-8
+ENV LANGUAGE=en_US:en
+ENV LC_ALL=en_US.UTF-8
 
 COPY requirements.txt /tmp/
 # Into /usr/local, next to the base's Debian Python packages: pip may not
