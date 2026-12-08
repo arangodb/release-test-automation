@@ -222,12 +222,11 @@ class InstallerRPM(InstallerLinux):
         self.instance.detect_pid(1)  # should be owned by init
 
         pwcheckarangosh = ArangoshExecutor(self.cfg, self.instance, self.cfg.version, "")
-        if not "RBAC_ADMIN_USER" in os.environ:
-            if not pwcheckarangosh.js_version_check():
-                logging.error(
-                    "Version Check failed - probably setting the default random password didn't work! %s",
-                    self.cfg.passvoid,
-                )
+        if not pwcheckarangosh.js_version_check():
+            logging.error(
+                "Version Check failed - probably setting the default random password didn't work! %s",
+                self.cfg.passvoid,
+            )
 
         # should we wait for user here? or mark the error in a special way
 

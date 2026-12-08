@@ -76,6 +76,7 @@ class ClusterRBAC(Cluster):
                 self.props.cluster_nodes = 3
         self.backup_instance_count = self.props.cluster_nodes
         os.environ.pop("RBAC_ADMIN_USER", None)
+        self.installer_type = installer_set[0][1].installer_type
         # instantiate RBACHelper and do RBAC related setup
         if self.is_rbac_supported():
             self.rbh = RBACHelper(self.cfg.base_test_dir)
@@ -84,13 +85,13 @@ class ClusterRBAC(Cluster):
             self.su_token = self.rbh.generate_su_token()
             self.username = "admin"
             self.passvoid = self.username
-            os.environ["RBAC_ADMIN_USER"] = self.username
 
     def starter_prepare_env_impl(self, sm=None, more_opts=None):
         # pylint: disable=invalid-name
         if not self.is_rbac_supported():
             super().starter_prepare_env_impl(sm, more_opts)
         else:
+            os.environ["RBAC_ADMIN_USER"] = self.username
             if more_opts is None:
                 more_opts = []
 
@@ -242,4 +243,7 @@ class ClusterRBAC(Cluster):
         return self.starter_instances[0].get_http_protocol() + "://" + fe_instance.get_public_plain_url()
 
     def is_rbac_supported(self):
-        return all([version >= ARANGO_WITH_RBAC_MIN_VERSION for version in self.get_versions_concerned()])
+        arango_versions = self.get_versions_concerned()
+        if len(arango_versions) > 1 and self.installer_type in ["DEB", "RPM"]:
+            return False
+        return all([version >= ARANGO_WITH_RBAC_MIN_VERSION for version in arango_versions])
