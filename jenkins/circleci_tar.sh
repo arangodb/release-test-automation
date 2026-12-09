@@ -61,14 +61,17 @@ while [[ $# -gt 0 ]]; do
 done
 
 
-if test -n "FROM_VERSION" -a -n "TO_VERSION"; then
-    IFS=';'
-    read -r -a FROM <<< "FROM_VERSION"
-    read -r -a TO <<< "TO_VERSION"
+# the ArangoDB source build next to this checkout, unless the caller names it
+SRC_VER="${SRC_VER:-$(sed -e "s;-devel;;" "$(pwd)/../ArangoDB/ARANGO-VERSION")-src}"
+
+# an UPGRADE_MATRIX given by the caller takes precedence
+if test -z "${UPGRADE_MATRIX}" -a -n "${FROM_VERSION}" -a -n "${TO_VERSION}"; then
+    IFS=';' read -r -a FROM <<< "${FROM_VERSION}"
+    IFS=';' read -r -a TO <<< "${TO_VERSION}"
     for from_ver in "${FROM[@]}"; do
         for to_ver in "${TO[@]}"; do
-            if [ -n "${UPGRADE_MATRX}" ]; then
-                UPGRADE_MATRX="${UPGRADE_MATRX};"
+            if [ -n "${UPGRADE_MATRIX}" ]; then
+                UPGRADE_MATRIX="${UPGRADE_MATRIX};"
             fi
             if [ "${from_ver}" == "source" ]; then
                 from_ver="${SRC_VER}"
@@ -76,7 +79,7 @@ if test -n "FROM_VERSION" -a -n "TO_VERSION"; then
             if [ "${to_ver}" == "source" ]; then
                 to_ver="${SRC_VER}"
             fi
-            export UPGRADE_MATRX="${UPGRADE_MATRX}${from_ver}:${to_ver}"
+            UPGRADE_MATRIX="${UPGRADE_MATRIX}${from_ver}:${to_ver}"
         done
     done
 fi
@@ -90,9 +93,9 @@ fi
 if test -z "$OLD_VERSION"; then
     OLD_VERSION=3.11.14
 fi
- if test -z "$NEW_VERSION"; then
-     NEW_VERSION="$(sed -e "s;-devel;;" "$(pwd)/../ArangoDB/ARANGO-VERSION")-src"
- fi
+if test -z "$NEW_VERSION"; then
+    NEW_VERSION="${SRC_VER}"
+fi
 if test -z "${PACKAGE_CACHE}"; then
     PACKAGE_CACHE="$(pwd)/package_cache/"
 fi
