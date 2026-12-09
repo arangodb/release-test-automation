@@ -61,6 +61,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 
+# the ArangoDB source build next to this checkout, unless the caller names it
+SRC_VER="${SRC_VER:-$(sed -e "s;-devel;;" "$(pwd)/../ArangoDB/ARANGO-VERSION")-src}"
+
 # an UPGRADE_MATRIX given by the caller takes precedence
 if test -z "${UPGRADE_MATRIX}" -a -n "${FROM_VERSION}" -a -n "${TO_VERSION}"; then
     IFS=';' read -r -a FROM <<< "${FROM_VERSION}"
@@ -90,9 +93,9 @@ fi
 if test -z "$OLD_VERSION"; then
     OLD_VERSION=3.11.14
 fi
- if test -z "$NEW_VERSION"; then
-     NEW_VERSION="$(sed -e "s;-devel;;" "$(pwd)/../ArangoDB/ARANGO-VERSION")-src"
- fi
+if test -z "$NEW_VERSION"; then
+    NEW_VERSION="${SRC_VER}"
+fi
 if test -z "${PACKAGE_CACHE}"; then
     PACKAGE_CACHE="$(pwd)/package_cache/"
 fi
