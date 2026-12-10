@@ -236,6 +236,22 @@
         "Accept": "application/json"
       },
       "payload": {}
+    },
+    "test_api_x_arango_api_version_header": {
+      "endpoint": "$1/_api/user",
+      "method": "get",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "payload": {}
+    },
+    "test_api_incorrect_api_version_handling": {
+      "endpoint": "$1/_api/user",
+      "method": "get",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "payload": {}
     }
   }
 }

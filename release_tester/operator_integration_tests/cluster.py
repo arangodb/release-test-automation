@@ -26,10 +26,10 @@ class OperatorIntegrationClusterTestSuite(OperatorIntegrationCommonTestSuite, Op
         super().test_management_user_permissions_validation()
 
     @testcase(
-        "2. Management API (policy, role, binding): User with correct role binding can list collections - Cluster"
+        "2. Management API (policy, role, binding): User with correct role binding can list system collections - Cluster"
     )
     def test_e2e_list_collections_with_previously_bound_role(self):
-        """User with correct role binding can list collections - Cluster"""
+        """User with correct role binding can list system collections - Cluster"""
         super().test_e2e_list_collections_with_previously_bound_role()
 
     @testcase("3. Management API (policy): Policy management CRUD - Cluster")
