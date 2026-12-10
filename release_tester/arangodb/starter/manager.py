@@ -133,6 +133,7 @@ class StarterManager:
         self.jwt_header = None
         self.jwt_tokens = {}
         if jwt_str:
+            # we use 'long' JWTs for every starter mode
             self.jwtfile = self.cfg.base_test_dir / "jwt/-"
             # if jwt_str.endswith("_rbac"):
             #     self.jwtfile = self.cfg.base_test_dir / "jwt/-"

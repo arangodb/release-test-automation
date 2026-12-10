@@ -76,12 +76,12 @@ class ClusterRBAC(Cluster):
                 self.props.cluster_nodes = 3
         self.backup_instance_count = self.props.cluster_nodes
         os.environ.pop("RBAC_ADMIN_USER", None)
+        RBACHelper(self.cfg.base_test_dir).create_jwt_folder_and_secret()
         self.installer_type = installer_set[0][1].installer_type
         self.name = self.name if self.is_rbac_supported() else f"{self.name}_CLASSIC"
         # instantiate RBACHelper and do RBAC related setup
         if self.is_rbac_supported():
             self.rbh = RBACHelper(self.cfg.base_test_dir)
-            self.rbh.create_jwt_folder_and_secret()
             self.rbh.provision_operator()
             self.su_token = self.rbh.generate_su_token()
             self.username = "admin"
