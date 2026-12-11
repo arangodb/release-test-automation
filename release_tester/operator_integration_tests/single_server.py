@@ -28,10 +28,10 @@ class OperatorIntegrationSingleServerTestSuite(
         super().test_management_user_permissions_validation()
 
     @testcase(
-        "2. Management API (policy, role, binding): User with correct role binding can list collections - Single server"
+        "2. Management API (policy, role, binding): User with correct role binding can list system collections - Single server"
     )
     def test_e2e_list_collections_with_previously_bound_role(self):
-        """User with correct role binding can list collections - Single server"""
+        """User with correct role binding can list system collections - Single server"""
         super().test_e2e_list_collections_with_previously_bound_role()
 
     @testcase("3. Management API (policy): Policy management CRUD - Single server")

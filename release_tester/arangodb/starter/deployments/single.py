@@ -18,6 +18,7 @@ import tools.loghelper as lh
 
 from reporting.reporting_utils import step
 from api_tests.test_suites.api_test_suite import APITestSuite
+from operator_integration_tests.helpers.rbac_helper import RBACHelper
 
 
 class Single(Runner):
@@ -48,6 +49,7 @@ class Single(Runner):
         self.backup_instance_count = 1
         self.success = False
         os.environ.pop("RBAC_ADMIN_USER", None)
+        RBACHelper(self.cfg.base_test_dir).create_jwt_folder_and_secret()
 
     def starter_prepare_env_impl(self, more_opts=None):
         if more_opts is None:

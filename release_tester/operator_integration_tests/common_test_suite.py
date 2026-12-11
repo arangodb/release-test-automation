@@ -126,13 +126,27 @@ class OperatorIntegrationCommonTestSuite(OperatorIntegrationBaseTestSuite):
                 assert request_result["json"]["effect"] == "Allow"
 
     def test_e2e_list_collections_with_previously_bound_role(self):
-        """User with correct role binding can list collections"""
+        """User with correct role binding can list system collections"""
         if self.test_setup_ok:
             with step("user with 'db-reader' role can list collections"):
                 request_data = self.requests_data["collections"]["list_collections"]
                 request_data = rh.update_request_data(request_data, auth_token=self.user_token)
                 request_result = rh.execute_request(request_data, self.arangod_url)
                 assert request_result["code"] == 200
+                expected_system_collections = {
+                    "_analyzers",
+                    "_graphs",
+                    "_roles",
+                    "_group_role_bindings",
+                    "_policies",
+                    "_user_role_bindings",
+                }
+                system_collections_data = request_result["json"]["result"]
+                system_collections = [col["name"] for col in system_collections_data]
+                assert expected_system_collections.issubset(system_collections)
+                assert all(
+                    [col["isSystem"] for col in system_collections_data if col["name"] in expected_system_collections]
+                )
 
     def test_management_policy_crud(self):
         """Policy management CRUD"""

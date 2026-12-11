@@ -32,7 +32,7 @@ def send_request(starter_instance, request_data):
         json_payload = response.json()
     except requests.exceptions.JSONDecodeError:
         json_payload = {}
-    return {"code": response.status_code, "json": json_payload}
+    return {"code": response.status_code, "headers": response.headers, "json": json_payload}
 
 
 def update_request_data(request_data, parameter_1, parameter_2=""):

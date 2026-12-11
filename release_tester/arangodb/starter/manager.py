@@ -133,7 +133,7 @@ class StarterManager:
         self.jwt_header = None
         self.jwt_tokens = {}
         if jwt_str:
-            if jwt_str.endswith("_rbac"):
+            if jwt_str not in ["leader", "follower", "singledebug"]:
                 self.jwtfile = self.cfg.base_test_dir / "jwt/-"
             else:
                 self.jwtfile = Path(str(self.basedir) + "_jwt")

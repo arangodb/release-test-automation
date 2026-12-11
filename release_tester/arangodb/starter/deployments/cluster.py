@@ -24,6 +24,7 @@ from arangodb.starter.manager import StarterManager
 from arangodb.starter.deployments.runner import Runner
 
 from api_tests.test_suites.api_test_suite import APITestSuite
+from operator_integration_tests.helpers.rbac_helper import RBACHelper
 
 arangoversions = {
     "370": semver.VersionInfo.parse("3.7.0"),
@@ -95,6 +96,7 @@ class Cluster(Runner):
                 self.props.cluster_nodes = 3
         self.backup_instance_count = self.props.cluster_nodes
         os.environ.pop("RBAC_ADMIN_USER", None)
+        RBACHelper(self.cfg.base_test_dir).create_jwt_folder_and_secret()
 
     def starter_prepare_env_impl(self, sm=None, more_opts=None):
         # pylint: disable=invalid-name
