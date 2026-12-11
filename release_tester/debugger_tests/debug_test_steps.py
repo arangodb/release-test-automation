@@ -29,7 +29,6 @@ def procdump_output(raw: bytes) -> str:
     return text.replace("\ufeff", "").replace("\x00", "").replace("\r", "")
 
 
-
 @step
 def create_arangod_dump(installer, starter_dir: str, dump_file_dir: str):
     """create arangod memory dump file"""
@@ -40,7 +39,7 @@ def create_arangod_dump(installer, starter_dir: str, dump_file_dir: str):
         instance_prefix="single",
         expect_instances=[InstanceType.SINGLE],
         mode="single",
-        jwt_str="single",
+        jwt_str="singledebug",
     )
     dump_filename = None
     try:
@@ -92,7 +91,9 @@ def create_arangosh_dump(installer, dump_file_dir: str):
             success_string = "Dump 1 complete"
             # procdump 12.2 prints "[HH:MM:SS]Dump 1 initiated: ..." without a space after the time stamp
             # (older versions had one), and the output is CRLF-terminated: keep no trailing CR in the name.
-            filename_regex = re.compile(r"^\[\d{2}:\d{2}:\d{2}\]\s*Dump 1 initiated: (?P<filename>.*?)\r?$", re.MULTILINE)
+            filename_regex = re.compile(
+                r"^\[\d{2}:\d{2}:\d{2}\]\s*Dump 1 initiated: (?P<filename>.*?)\r?$", re.MULTILINE
+            )
             match = re.search(filename_regex, procdump_str)
             if procdump_str.find(success_string) < 0 or not match:
                 raise Exception("procdump wasn't able to create a dump file: " + procdump_str)
@@ -118,7 +119,9 @@ def create_dump_for_exe(exe_file: str, dump_file_dir: str):
             success_string = "Dump 1 complete"
             # procdump 12.2 prints "[HH:MM:SS]Dump 1 initiated: ..." without a space after the time stamp
             # (older versions had one), and the output is CRLF-terminated: keep no trailing CR in the name.
-            filename_regex = re.compile(r"^\[\d{2}:\d{2}:\d{2}\]\s*Dump 1 initiated: (?P<filename>.*?)\r?$", re.MULTILINE)
+            filename_regex = re.compile(
+                r"^\[\d{2}:\d{2}:\d{2}\]\s*Dump 1 initiated: (?P<filename>.*?)\r?$", re.MULTILINE
+            )
             match = re.search(filename_regex, procdump_str)
             if procdump_str.find(success_string) < 0 or not match:
                 raise Exception("procdump wasn't able to create a dump file: " + procdump_str)
@@ -136,8 +139,8 @@ def store(cfg, pdb_filename: str, target_dir: str):
 
 
 @step
-def store_all_files_in_dir(cfg,
-    source_directory: str, target_directory: str, clean_dir: bool = False, create_dir: bool = True
+def store_all_files_in_dir(
+    cfg, source_directory: str, target_directory: str, clean_dir: bool = False, create_dir: bool = True
 ):
     """Add PDB files to a symbol server directory"""
     if os.path.exists(target_directory) and not os.path.isdir(target_directory):

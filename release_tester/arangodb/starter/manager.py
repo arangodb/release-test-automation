@@ -133,13 +133,11 @@ class StarterManager:
         self.jwt_header = None
         self.jwt_tokens = {}
         if jwt_str:
-            # we use 'long' JWTs for every starter mode
-            self.jwtfile = self.cfg.base_test_dir / "jwt/-"
-            # if jwt_str.endswith("_rbac"):
-            #     self.jwtfile = self.cfg.base_test_dir / "jwt/-"
-            # else:
-            #     self.jwtfile = Path(str(self.basedir) + "_jwt")
-            #     self.jwtfile.write_text(jwt_str, encoding="utf-8")
+            if jwt_str not in ["leader", "follower", "singledebug"]:
+                self.jwtfile = self.cfg.base_test_dir / "jwt/-"
+            else:
+                self.jwtfile = Path(str(self.basedir) + "_jwt")
+                self.jwtfile.write_text(jwt_str, encoding="utf-8")
             self.moreopts += ["--auth.jwt-secret", str(self.jwtfile)]
             self.get_jwt_header()
 

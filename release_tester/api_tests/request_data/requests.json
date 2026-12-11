@@ -252,6 +252,14 @@
         "Accept": "application/json"
       },
       "payload": {}
+    },
+    "test_api_version_format": {
+      "endpoint": "/_api/version",
+      "method": "get",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "payload": {}
     }
   }
 }

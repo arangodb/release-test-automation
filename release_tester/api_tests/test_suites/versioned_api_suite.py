@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """versioned api test suite"""
 import inspect
+import re
 
 import api_tests.helpers.request_helper as rh
 
@@ -49,7 +50,7 @@ class VersionedAPITestSuite(APITestSuite):
 
         request1_data = self.requests_data[str(inspect.currentframe().f_code.co_name)]
         request2_data = rh.clone_request_data(request1_data)
-        supported_api_version = self.get_api_version()
+        supported_api_version = self.get_major_api_version()
         request1_data = rh.update_request_data(
             request1_data, VersionedAPITestSuite.get_api_version_prefix(supported_api_version)
         )
@@ -91,7 +92,7 @@ class VersionedAPITestSuite(APITestSuite):
         """OpenAPI documentation"""
 
         request_data = self.requests_data[str(inspect.currentframe().f_code.co_name)]
-        supported_api_version = self.get_api_version()
+        supported_api_version = self.get_major_api_version()
         request_data = rh.update_request_data(
             request_data, VersionedAPITestSuite.get_api_version_prefix(supported_api_version)
         )
@@ -126,7 +127,7 @@ class VersionedAPITestSuite(APITestSuite):
 
         x_arango_api_version_header = "X-Arango-Api-Version"
         request_data = self.requests_data[str(inspect.currentframe().f_code.co_name)]
-        supported_api_version = self.get_api_version()
+        supported_api_version = self.get_major_api_version()
         request_data = rh.update_request_data(
             request_data, VersionedAPITestSuite.get_api_version_prefix(supported_api_version)
         )
@@ -155,12 +156,25 @@ class VersionedAPITestSuite(APITestSuite):
         assert request_result["json"]["errorMessage"].startswith("invalid API version")
         assert invalid_api_version in request_result["json"]["errorMessage"]
 
+    @testcase("2.9 Versioned API - API version format depending on Arango version")
+    def test_api_incorrect_api_version_handling(self):
+        """API version format depending on Arango version"""
+
+        request_data = self.requests_data[str(inspect.currentframe().f_code.co_name)]
+        request_result = self.execute_request(request_data)["json"]
+        api_version = request_result["apiVersions"][0]
+        # verify api version is major.minor-branch for v4.0.0+ or v0 for 3.12.8+
+        if self.current_version < V1_API_ARANGO_VERSION:
+            assert re.search("^v0$", api_version) is not None
+        else:
+            assert re.search(r"^v[1-2]\.\d-\d{1,2}$", api_version) is not None
+
     def get_supported_api_versions(self):
         """get all supported API versions"""
         request_data = self.requests_data["get_api_version"]
         return self.execute_request(request_data)["json"]["apiVersions"]
 
-    def get_api_version(self):
+    def get_major_api_version(self):
         """get major API version from the first entry of supported API versions list"""
         response = self.get_supported_api_versions()
         return response[0].split(".")[0]

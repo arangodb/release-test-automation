@@ -144,7 +144,9 @@ class OperatorIntegrationCommonTestSuite(OperatorIntegrationBaseTestSuite):
                 system_collections_data = request_result["json"]["result"]
                 system_collections = [col["name"] for col in system_collections_data]
                 assert expected_system_collections.issubset(system_collections)
-                assert all([col["isSystem"] for col in system_collections_data if col["name"] in system_collections])
+                assert all(
+                    [col["isSystem"] for col in system_collections_data if col["name"] in expected_system_collections]
+                )
 
     def test_management_policy_crud(self):
         """Policy management CRUD"""
