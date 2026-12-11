@@ -157,7 +157,7 @@ class VersionedAPITestSuite(APITestSuite):
         assert invalid_api_version in request_result["json"]["errorMessage"]
 
     @testcase("2.9 Versioned API - API version format depending on Arango version")
-    def test_api_incorrect_api_version_handling(self):
+    def test_api_version_format(self):
         """API version format depending on Arango version"""
 
         request_data = self.requests_data[str(inspect.currentframe().f_code.co_name)]
