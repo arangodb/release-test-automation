@@ -2,6 +2,7 @@
 """ launch and manage an arango deployment using the starter"""
 import logging
 import os
+import time
 from pathlib import Path
 
 import semver
@@ -125,6 +126,7 @@ class SingleRBAC(Single):
             self.makedata_instances.append(self.starter_instance)
             self.rbh.start_operator_services(self.get_fe_url())
             RBACHelper.create_rbac_admin_user(self.username, self.passvoid, self.get_fe_url(), self.su_token)
+            time.sleep(60)
 
     @step
     def test_setup_impl(self):

@@ -210,6 +210,7 @@ class ClusterRBAC(Cluster):
             self.set_frontend_instances()
             self.rbh.start_operator_services(self.get_fe_url())
             RBACHelper.create_rbac_admin_user(self.username, self.passvoid, self.get_fe_url(), self.su_token)
+            time.sleep(60)
 
     def test_setup_impl(self):
         pass

@@ -275,6 +275,7 @@ class Runner(ABC):
                 self.custom_databases.append(["system_oneshard_makedata", True, 1])
             if self.hot_backup:
                 self.progress(False, "TESTING empty HOTBACKUP")
+                time.sleep(60)
                 self.empty_backup_name = self.create_backup("empty_" + self.name + "X" + self.cfg.version + "X")
 
             self.make_data()
