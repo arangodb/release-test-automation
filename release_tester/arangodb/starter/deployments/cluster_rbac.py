@@ -152,6 +152,7 @@ class ClusterRBAC(Cluster):
                 "--args.all.server.rest-server=true",
                 "--args.all.server.harden=true",
                 f"--args.all.server.external-rbac-service={RBAC_SERVICE_GATEWAY}",
+                "--args.all.server.rbac-cache=false",
             ]
             common_opts.extend(rbac_options)
             # we need 2 additional nodes for hotbackup testing
@@ -210,7 +211,7 @@ class ClusterRBAC(Cluster):
             self.set_frontend_instances()
             self.rbh.start_operator_services(self.get_fe_url())
             RBACHelper.create_rbac_admin_user(self.username, self.passvoid, self.get_fe_url(), self.su_token)
-            time.sleep(60)
+            # time.sleep(60)
 
     def test_setup_impl(self):
         pass
