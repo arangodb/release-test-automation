@@ -902,7 +902,7 @@ class Runner(ABC):
                 "true",
                 "--overwrite",
                 "true",
-                "--use-experimental-dump",
+                "--parallel-dump",
                 "true",
                 "--all-databases",
                 "true",

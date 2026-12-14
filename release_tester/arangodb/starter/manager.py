@@ -74,7 +74,7 @@ class StarterManager:
             self.moreopts = moreopts
         # if self.cfg.verbose:
         self.moreopts += ["--log.verbose=true"]
-        self.moreopts += ["--all.log", "startup=trace"]
+        self.moreopts += ["--all.log.level", "startup=trace"]
         # self.moreopts += ["--args.coordinators.query.memory-limit=123456" ]
         # self.moreopts += ["--all.query.memory-limit=123456" ]
         # self.moreopts += ["--args.all.log.level=arangosearch=trace"]
@@ -244,8 +244,9 @@ class StarterManager:
         semversion = semver.VersionInfo.parse(version)
 
         # Extended database names were introduced in 3.9.0
-        if self.supports_extended_names():
-            result += ["--args.all.database.extended-names-databases=true"]
+        # disabled after PR https://github.com/arangodb/arangodb/pull/23880 (COR-1329)
+        # if self.supports_extended_names():
+        #     result += ["--args.all.database.extended-names-databases=true"]
 
         # Telemetry was introduced in 3.11.0
         if (semversion.major == 3 and semversion.minor >= 11) or (semversion.major > 3):
