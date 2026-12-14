@@ -2,7 +2,6 @@
 """ launch and manage an arango deployment using the starter"""
 import logging
 import os
-import time
 from pathlib import Path
 
 import semver
