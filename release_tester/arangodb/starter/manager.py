@@ -245,8 +245,8 @@ class StarterManager:
 
         # Extended database names were introduced in 3.9.0
         # disabled after PR https://github.com/arangodb/arangodb/pull/23880 (COR-1329)
-        # if self.supports_extended_names():
-        #     result += ["--args.all.database.extended-names-databases=true"]
+        if self.supports_extended_names():
+            result += ["--args.all.database.extended-names=true"]
 
         # Telemetry was introduced in 3.11.0
         if (semversion.major == 3 and semversion.minor >= 11) or (semversion.major > 3):
