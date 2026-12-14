@@ -152,7 +152,6 @@ class ClusterRBAC(Cluster):
                 "--args.all.server.rest-server=true",
                 "--args.all.server.harden=true",
                 f"--args.all.server.external-rbac-service={RBAC_SERVICE_GATEWAY}",
-                # "--args.all.server.rbac-cache=false",
             ]
             common_opts.extend(rbac_options)
             # we need 2 additional nodes for hotbackup testing

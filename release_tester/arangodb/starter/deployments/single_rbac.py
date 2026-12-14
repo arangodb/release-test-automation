@@ -76,7 +76,6 @@ class SingleRBAC(Single):
                 "--args.all.server.rest-server=true",
                 "--args.all.server.harden=true",
                 f"--args.all.server.external-rbac-service={RBAC_SERVICE_GATEWAY}",
-                # "--args.all.server.rbac-cache=false",
             ]
             if self.cfg.ssl and not self.cfg.use_auto_certs:
                 self.create_tls_ca_cert()
