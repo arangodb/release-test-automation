@@ -277,7 +277,7 @@ class Runner(ABC):
             if self.hot_backup:
                 self.progress(False, "TESTING empty HOTBACKUP")
                 if "RBAC_ADMIN_USER" in os.environ and self.rbac_cache_supported:
-                    time.sleep(15)  # 15s delay to ensure we don't run into BTS-2649
+                    time.sleep(10)  # 10s delay to ensure we don't run into BTS-2649
                 self.empty_backup_name = self.create_backup("empty_" + self.name + "X" + self.cfg.version + "X")
 
             self.make_data()
