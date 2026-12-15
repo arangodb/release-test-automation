@@ -180,6 +180,7 @@ class Runner(ABC):
         for one_version in self.get_versions_concerned():
             if one_version.major >= 4:
                 self.is_foxx_supported = False
+        self.rbac_cache_supported = False
 
     def get_versions_concerned(self):
         """get all versions that will be worked on"""
@@ -275,7 +276,8 @@ class Runner(ABC):
                 self.custom_databases.append(["system_oneshard_makedata", True, 1])
             if self.hot_backup:
                 self.progress(False, "TESTING empty HOTBACKUP")
-                time.sleep(15)  # 15s delay to ensure we don't run into BTS-2649
+                if "RBAC_ADMIN_USER" in os.environ and self.rbac_cache_supported:
+                    time.sleep(10)  # 10s delay to ensure we don't run into BTS-2649
                 self.empty_backup_name = self.create_backup("empty_" + self.name + "X" + self.cfg.version + "X")
 
             self.make_data()
@@ -902,8 +904,6 @@ class Runner(ABC):
                 "true",
                 "--overwrite",
                 "true",
-                "--parallel-dump",
-                "true",
                 "--all-databases",
                 "true",
                 "--local-writer-threads",
@@ -915,6 +915,9 @@ class Runner(ABC):
                 "--split-files",
                 "true",
             ]
+
+            if all([ver >= semver.VersionInfo.parse("3.12.0") for ver in self.get_versions_concerned()]):
+                args.extend(["--parallel-dump", "true"])
 
             ret = starter.arango_dump.run_dump_monitored(
                 self.backup_name, args, progressive_timeout=progressive_timeout

@@ -33,6 +33,7 @@ more_nodes_supported_starter = [
 ]
 
 ARANGO_WITH_RBAC_MIN_VERSION = semver.VersionInfo.parse("3.12.11")
+ARANGO_WITH_RBAC_CACHE_MIN_VERSION = semver.VersionInfo.parse("3.12.15")
 
 
 class ClusterRBAC(Cluster):
@@ -153,6 +154,9 @@ class ClusterRBAC(Cluster):
                 "--args.all.server.harden=true",
                 f"--args.all.server.external-rbac-service={RBAC_SERVICE_GATEWAY}",
             ]
+            if self.is_rbac_cache_supported():
+                rbac_options.append("--args.all.server.rbac-cache-item-lifetime=5")
+                self.rbac_cache_supported = True
             common_opts.extend(rbac_options)
             # we need 2 additional nodes for hotbackup testing
             full_node_count = self.props.cluster_nodes
@@ -248,3 +252,7 @@ class ClusterRBAC(Cluster):
         if len(arango_versions) > 1 and self.installer_type in ["DEB", "RPM"]:
             return False
         return all([version >= ARANGO_WITH_RBAC_MIN_VERSION for version in arango_versions])
+
+    def is_rbac_cache_supported(self):
+        current_version = semver.VersionInfo.parse(self.cfg.version)
+        return current_version >= ARANGO_WITH_RBAC_CACHE_MIN_VERSION

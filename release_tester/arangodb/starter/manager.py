@@ -244,7 +244,7 @@ class StarterManager:
         semversion = semver.VersionInfo.parse(version)
 
         # Extended database names were introduced in 3.9.0
-        # disabled after PR https://github.com/arangodb/arangodb/pull/23880 (COR-1329)
+        # parameter name changed after PR https://github.com/arangodb/arangodb/pull/23880 (COR-1329)
         if self.supports_extended_names():
             result += ["--args.all.database.extended-names=true"]
 
