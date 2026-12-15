@@ -22,6 +22,7 @@ from operator_integration_tests.helpers.rbac_helper import RBAC_SERVICE_GATEWAY
 from operator_integration_tests.helpers.rbac_helper import RBACHelper
 
 ARANGO_WITH_RBAC_MIN_VERSION = semver.VersionInfo.parse("3.12.11")
+ARANGO_WITH_RBAC_CACHE_MIN_VERSION = semver.VersionInfo.parse("3.12.15")
 
 
 class SingleRBAC(Single):
@@ -76,6 +77,9 @@ class SingleRBAC(Single):
                 "--args.all.server.harden=true",
                 f"--args.all.server.external-rbac-service={RBAC_SERVICE_GATEWAY}",
             ]
+            if self.is_rbac_cache_supported():
+                rbac_options.append("--args.all.server.rbac-cache-item-lifetime=5")
+                self.rbac_cache_supported = True
             if self.cfg.ssl and not self.cfg.use_auto_certs:
                 self.create_tls_ca_cert()
                 tls_keyfile = self.cert_dir / Path("single") / "tls.keyfile"
@@ -164,3 +168,9 @@ class SingleRBAC(Single):
         if len(arango_versions) > 1 and self.installer_type in ["DEB", "RPM"]:
             return False
         return all([version >= ARANGO_WITH_RBAC_MIN_VERSION for version in arango_versions])
+
+    def is_rbac_cache_supported(self):
+        current_version = semver.VersionInfo.parse(self.cfg.version)
+        if current_version.prerelease and not str(current_version.prerelease).startswith("nightly"):
+            return False
+        return current_version.finalize_version() >= ARANGO_WITH_RBAC_CACHE_MIN_VERSION
