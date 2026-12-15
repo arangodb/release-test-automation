@@ -170,5 +170,7 @@ class SingleRBAC(Single):
         return all([version >= ARANGO_WITH_RBAC_MIN_VERSION for version in arango_versions])
 
     def is_rbac_cache_supported(self):
-        current_version = semver.VersionInfo.parse(self.cfg.version.split("-")[0])
-        return current_version >= ARANGO_WITH_RBAC_CACHE_MIN_VERSION
+        current_version = semver.VersionInfo.parse(self.cfg.version)
+        if current_version.prerelease and not str(current_version.prerelease).startswith("nightly"):
+            return False
+        return current_version.finalize_version() >= ARANGO_WITH_RBAC_CACHE_MIN_VERSION
