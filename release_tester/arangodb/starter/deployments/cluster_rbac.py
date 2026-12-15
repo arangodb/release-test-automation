@@ -155,7 +155,7 @@ class ClusterRBAC(Cluster):
                 f"--args.all.server.external-rbac-service={RBAC_SERVICE_GATEWAY}",
             ]
             if self.is_rbac_cache_supported():
-                rbac_options.append("--args.all.server.rbac-cache-item-lifetime=5")
+                # rbac_options.append("--args.all.server.rbac-cache-item-lifetime=5")
                 self.rbac_cache_supported = True
             common_opts.extend(rbac_options)
             # we need 2 additional nodes for hotbackup testing

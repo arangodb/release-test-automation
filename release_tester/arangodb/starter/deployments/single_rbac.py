@@ -78,7 +78,7 @@ class SingleRBAC(Single):
                 f"--args.all.server.external-rbac-service={RBAC_SERVICE_GATEWAY}",
             ]
             if self.is_rbac_cache_supported():
-                rbac_options.append("--args.all.server.rbac-cache-item-lifetime=5")
+                # rbac_options.append("--args.all.server.rbac-cache-item-lifetime=5")
                 self.rbac_cache_supported = True
             if self.cfg.ssl and not self.cfg.use_auto_certs:
                 self.create_tls_ca_cert()
