@@ -76,6 +76,7 @@ class SingleRBAC(Single):
                 "--args.all.server.rest-server=true",
                 "--args.all.server.harden=true",
                 f"--args.all.server.external-rbac-service={RBAC_SERVICE_GATEWAY}",
+                "--args.all.server.rbac-cache=false",
             ]
             if self.is_rbac_cache_supported():
                 rbac_options.append("--args.all.server.rbac-cache-item-lifetime=5")

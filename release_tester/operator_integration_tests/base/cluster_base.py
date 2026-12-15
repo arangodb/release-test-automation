@@ -1,5 +1,7 @@
 # pylint: disable=duplicate-code
 """Operator integration tests: cluster (base)"""
+import subprocess
+import platform
 
 # pylint: disable=import-error
 from arangodb.installers import RunProperties
@@ -39,9 +41,13 @@ class OperatorIntegrationClusterBaseTestSuite(OperatorIntegrationBaseTestSuite):
                 ssl=False,
             ),
         )
+        arch = "arm64" if platform.machine().lower() in ["arm64", "aarch64"] else "x86_64"
         self.rbh = self.runner.rbh
         self.su_token = self.runner.su_token
         self.runner.starter_prepare_env()
         self.runner.starter_run()
         self.runner.finish_setup()
         self.starter = self.runner.starter_instances[0]
+        print("run arangobackup now!!!")
+        cmd = f"/tmp/arangodb4e-client-linux-{self.starter.cfg.version}_{arch}/bin/arangobackup --log.foreground-tty true --log.force-direct true --server.endpoint tcp://localhost:8529 --server.username admin --server.password admin create --label empty_backup"
+        subprocess.run(cmd, shell=True)

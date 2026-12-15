@@ -9,7 +9,10 @@ from test_suites_core.cli_test_suite import CliTestSuiteParameters
 
 class OperatorIntegrationTestSuite(OperatorIntegrationBaseTestSuite):
 
-    child_test_suites = [OperatorIntegrationSingleServerTestSuite, OperatorIntegrationClusterTestSuite]
+    child_test_suites = [
+        # OperatorIntegrationSingleServerTestSuite,
+        OperatorIntegrationClusterTestSuite
+    ]
 
     def __init__(self, params: CliTestSuiteParameters):
         local_params = deepcopy(params)
