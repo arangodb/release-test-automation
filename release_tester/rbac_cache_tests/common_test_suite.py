@@ -153,6 +153,7 @@ class RBACCacheCommonTestSuite(RBACCacheBaseTestSuite):
         self.set_permissions_for_test_user()
         self.test_list_collections_with_test_user()
         self.runner.create_backup(f"{str(inspect.currentframe().f_code.co_name)}_{self.new_version}")
+        gh.delay_execution()
         expected_text_in_log_entry = f"option '--{RBAC_CACHE_OPTIONS[1]}' used in configuration"
         self.test_logfiles_contain_entry_with_text(expected_text_in_log_entry, instance_type)
         expected_text_in_log_entry = f"permissions are cached for {item_lifetime} seconds"
@@ -163,6 +164,7 @@ class RBACCacheCommonTestSuite(RBACCacheBaseTestSuite):
         self.set_permissions_for_test_user()
         self.test_list_collections_with_test_user()
         self.runner.create_backup(f"{str(inspect.currentframe().f_code.co_name)}_{self.new_version}")
+        gh.delay_execution()
         expected_text_in_log_entry = f"option '--{RBAC_CACHE_OPTIONS[0]}' used in configuration"
         self.test_logfiles_contain_entry_with_text(expected_text_in_log_entry, instance_type)
         expected_text_in_log_entry = f"option '--{RBAC_CACHE_OPTIONS[1]}' used in configuration"
@@ -175,6 +177,7 @@ class RBACCacheCommonTestSuite(RBACCacheBaseTestSuite):
         self.set_permissions_for_test_user()
         self.test_list_collections_with_test_user()
         self.runner.create_backup(f"{str(inspect.currentframe().f_code.co_name)}_{self.new_version}")
+        gh.delay_execution()
         expected_text_in_log_entry = f"option '--{RBAC_CACHE_OPTIONS[1]}' used in configuration"
         self.test_logfiles_contain_entry_with_text(expected_text_in_log_entry, instance_type)
         expected_text_in_log_entry = f"permissions are cached for {item_lifetime} seconds"
@@ -185,6 +188,7 @@ class RBACCacheCommonTestSuite(RBACCacheBaseTestSuite):
         self.set_permissions_for_test_user()
         self.test_list_collections_with_test_user()
         self.runner.create_backup(f"{str(inspect.currentframe().f_code.co_name)}_{self.new_version}")
+        gh.delay_execution()
         expected_text_in_log_entry = f"option '--{RBAC_CACHE_OPTIONS[1]}' used in configuration"
         self.test_logfiles_contain_entry_with_text(expected_text_in_log_entry, instance_type)
         expected_text_in_log_entry = f"option '--{RBAC_CACHE_OPTIONS[2]}' used in configuration"
