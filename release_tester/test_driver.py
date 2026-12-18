@@ -30,6 +30,7 @@ from overload_thread import spawn_overload_watcher_thread, shutdown_overload_wat
 from package_installation_tests.community_package_installation_test_suite import CommunityPackageInstallationTestSuite
 from package_installation_tests.enterprise_package_installation_test_suite import EnterprisePackageInstallationTestSuite
 from operator_integration_tests.test_suites import OperatorIntegrationTestSuite
+from rbac_cache_tests.test_suites import RBACCacheTestSuite
 from reporting.reporting_utils import RtaTestcase, AllureTestSuiteContext, init_allure
 from reporting.reporting_utils2 import generate_suite_name
 from siteconfig import SiteConfig
@@ -60,6 +61,7 @@ FULL_TEST_SUITE_LIST = [
     DebuggerTestSuite,
     BinaryComplianceTestSuite,
     OperatorIntegrationTestSuite,
+    RBACCacheTestSuite,
 ]
 
 

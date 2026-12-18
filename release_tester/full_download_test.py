@@ -124,6 +124,7 @@ def package_test(
                         "BasicLicenseManagerTestSuite",
                         "BinaryComplianceTestSuite",
                         "OperatorIntegrationTestSuite",
+                        "RBACCacheTestSuite",
                     ),
                     params=params,
                 )
