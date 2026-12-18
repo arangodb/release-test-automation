@@ -80,6 +80,8 @@ class SingleRBAC(Single):
             if self.is_rbac_cache_supported():
                 rbac_cache_item_lifetime = 5
                 rbac_cache_item_lifetime_parameter = "--args.all.server.rbac-cache-item-lifetime"
+                if not more_opts:
+                    rbac_options.append(f"{rbac_cache_item_lifetime_parameter}={rbac_cache_item_lifetime}")
                 if more_opts and not any([param.startswith(rbac_cache_item_lifetime_parameter) for param in more_opts]):
                     rbac_options.append(f"{rbac_cache_item_lifetime_parameter}={rbac_cache_item_lifetime}")
                 self.rbac_cache_supported = True
