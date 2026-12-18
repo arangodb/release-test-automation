@@ -70,7 +70,6 @@ class RBACCacheBaseTestSuite(CliStartedTestSuite):
         """RBAC cache base test suite: teardown"""
         if self.runner:
             self.runner.starter_shutdown()
-            self.runner.cleanup()
         if self.rbh is not None:
             self.rbh.stop_operator_services()
         kill_all_processes()

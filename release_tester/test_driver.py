@@ -60,7 +60,7 @@ FULL_TEST_SUITE_LIST = [
     UpgradeLicenseManagerTestSuite,
     DebuggerTestSuite,
     BinaryComplianceTestSuite,
-    # OperatorIntegrationTestSuite,
+    OperatorIntegrationTestSuite,
     RBACCacheTestSuite,
 ]
 

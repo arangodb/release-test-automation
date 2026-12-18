@@ -70,5 +70,4 @@ class OperatorIntegrationBaseTestSuite(CliStartedTestSuite):
         """Operator integration base test suite: teardown"""
         if self.runner:
             self.runner.starter_shutdown()
-            self.runner.cleanup()
         kill_all_processes()
